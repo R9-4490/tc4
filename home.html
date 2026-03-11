@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>لوحة الموجات</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#020617;
+color:white;
+}
+
+/* الهيدر */
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px;
+background:#0f172a;
+box-shadow:0 0 10px rgba(0,234,255,0.3);
+}
+
+.logo{
+color:#00eaff;
+font-size:22px;
+}
+
+.logout{
+cursor:pointer;
+background:#00eaff;
+color:black;
+padding:8px 15px;
+border-radius:6px;
+}
+
+/* الحاوية */
+
+.container{
+padding:30px;
+max-width:900px;
+margin:auto;
+}
+
+/* الكروت */
+
+.card{
+background:#0f172a;
+padding:20px;
+border-radius:12px;
+margin-bottom:20px;
+box-shadow:0 0 15px rgba(0,234,255,0.15);
+}
+
+/* الحقول */
+
+input{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:8px;
+background:#020617;
+color:white;
+outline:none;
+}
+
+/* الازرار */
+
+button{
+margin-top:10px;
+padding:12px;
+border:none;
+border-radius:8px;
+background:#00eaff;
+color:black;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{
+background:#22f3ff;
+}
+
+/* قائمة الموجات */
+
+.wave{
+display:flex;
+justify-content:space-between;
+padding:10px;
+border-bottom:1px solid #1e293b;
+}
+
+.wave span{
+color:#00eaff;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+
+<div class="logo">📡 Radio Waves</div>
+
+<div class="logout" onclick="logout()">تسجيل الخروج</div>
+
+</div>
+
+<div class="container">
+
+<!-- إنشاء موجة -->
+
+<div class="card">
+
+<h3>إنشاء موجة جديدة</h3>
+
+<input id="newWaveNumber" placeholder="رقم الموجة">
+
+<input id="wavePassword" placeholder="كلمة المرور (اختياري)">
+
+<button onclick="createWave()">إنشاء الموجة</button>
+
+</div>
+
+<!-- البحث عن موجة -->
+
+<div class="card">
+
+<h3>البحث عن موجة</h3>
+
+<input id="searchWave" placeholder="اكتب رقم الموجة">
+
+<button onclick="joinWave()">دخول</button>
+
+</div>
+
+<!-- موجة عشوائية -->
+
+<div class="card">
+
+<h3>موجة عشوائية</h3>
+
+<button onclick="randomWave()">الدخول لموجة عشوائية</button>
+
+</div>
+
+<!-- الموجات النشطة -->
+
+<div class="card">
+
+<h3>🔥 الموجات النشطة</h3>
+
+<div id="activeWaves"></div>
+
+</div>
+
+</div>
+
+<script>
+
+/* قراءة الموجات */
+
+let waves = JSON.parse(localStorage.getItem("waves")) || []
+
+function createWave(){
+
+let number = document.getElementById("newWaveNumber").value
+let password = document.getElementById("wavePassword").value
+
+if(number==""){
+alert("ادخل رقم الموجة")
+return
+}
+
+let wave = {
+
+number:number,
+password:password,
+users:0
+
+}
+
+waves.push(wave)
+
+localStorage.setItem("waves",JSON.stringify(waves))
+
+enterWave(number)
+
+}
+
+function joinWave(){
+
+let number = document.getElementById("searchWave").value
+
+let wave = waves.find(w=>w.number===number)
+
+if(!wave){
+alert("الموجة غير موجودة")
+return
+}
+
+if(wave.password!=""){
+
+let pass = prompt("هذه الموجة محمية، ادخل كلمة المرور")
+
+if(pass!==wave.password){
+alert("كلمة المرور خطأ")
+return
+}
+
+}
+
+enterWave(number)
+
+}
+
+function enterWave(number){
+
+localStorage.setItem("currentWave",number)
+
+window.location="wave.html"
+
+}
+
+function randomWave(){
+
+if(waves.length===0){
+alert("لا توجد موجات")
+return
+}
+
+let random = waves[Math.floor(Math.random()*waves.length)]
+
+enterWave(random.number)
+
+}
+
+/* عرض الموجات */
+
+function loadWaves(){
+
+let container = document.getElementById("activeWaves")
+
+container.innerHTML=""
+
+waves.forEach(w=>{
+
+let div = document.createElement("div")
+
+div.className="wave"
+
+div.innerHTML=`
+<span onclick="enterWave('${w.number}')">موجة ${w.number}</span>
+`
+
+container.appendChild(div)
+
+})
+
+}
+
+loadWaves()
+
+function logout(){
+
+localStorage.removeItem("currentUser")
+
+window.location="index.html"
+
+}
+
+</script>
+
+</body>
+</html>

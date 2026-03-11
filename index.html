@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Radio Waves Chat</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#020617;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+/* الكرت الرئيسي */
+
+.container{
+background:#0f172a;
+padding:40px;
+border-radius:15px;
+width:350px;
+box-shadow:0 0 20px rgba(0,234,255,0.3);
+text-align:center;
+}
+
+/* العنوان */
+
+.logo{
+font-size:28px;
+margin-bottom:20px;
+color:#00eaff;
+}
+
+/* الحقول */
+
+input{
+width:100%;
+padding:12px;
+margin:10px 0;
+border:none;
+border-radius:8px;
+background:#020617;
+color:white;
+outline:none;
+}
+
+/* الازرار */
+
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:8px;
+background:#00eaff;
+color:black;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{
+background:#22f3ff;
+}
+
+/* رابط */
+
+.switch{
+margin-top:15px;
+color:#6366f1;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="logo">📡 Radio Waves</div>
+
+<input id="username" placeholder="اسم المستخدم">
+
+<input id="password" type="password" placeholder="كلمة المرور">
+
+<button onclick="login()">تسجيل الدخول</button>
+
+<button onclick="register()">إنشاء حساب</button>
+
+<div class="switch" onclick="guest()">الدخول كزائر</div>
+
+</div>
+
+<script>
+
+// تخزين الحسابات مؤقتا
+let users = JSON.parse(localStorage.getItem("users")) || []
+
+function register(){
+
+let username = document.getElementById("username").value
+let password = document.getElementById("password").value
+
+if(username=="" || password==""){
+alert("املأ الحقول")
+return
+}
+
+let user = {
+username:username,
+password:password
+}
+
+users.push(user)
+
+localStorage.setItem("users",JSON.stringify(users))
+
+alert("تم إنشاء الحساب")
+
+}
+
+function login(){
+
+let username = document.getElementById("username").value
+let password = document.getElementById("password").value
+
+let found = users.find(u=>u.username===username && u.password===password)
+
+if(found){
+
+localStorage.setItem("currentUser",username)
+
+window.location="home.html"
+
+}else{
+
+alert("الحساب غير صحيح")
+
+}
+
+}
+
+function guest(){
+
+localStorage.setItem("currentUser","guest")
+
+window.location="home.html"
+
+}
+
+</script>
+
+</body>
+</html>

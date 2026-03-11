@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>الموجة</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#020617;
+color:white;
+display:flex;
+flex-direction:column;
+height:100vh;
+}
+
+/* الهيدر */
+
+.header{
+background:#0f172a;
+padding:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+box-shadow:0 0 10px rgba(0,234,255,0.3);
+}
+
+.waveTitle{
+color:#00eaff;
+font-size:18px;
+}
+
+/* الرسائل */
+
+.messages{
+flex:1;
+padding:20px;
+overflow-y:auto;
+}
+
+/* الرسالة */
+
+.message{
+background:#0f172a;
+padding:12px;
+border-radius:10px;
+margin-bottom:10px;
+box-shadow:0 0 10px rgba(0,234,255,0.1);
+}
+
+.username{
+font-size:12px;
+color:#00eaff;
+margin-bottom:5px;
+}
+
+.reply{
+font-size:11px;
+color:#6366f1;
+cursor:pointer;
+margin-top:5px;
+}
+
+.delete{
+font-size:11px;
+color:#ff4d4d;
+cursor:pointer;
+margin-left:10px;
+}
+
+/* صندوق الكتابة */
+
+.chatBox{
+display:flex;
+padding:15px;
+background:#0f172a;
+}
+
+.chatBox input{
+flex:1;
+padding:12px;
+border:none;
+border-radius:8px;
+background:#020617;
+color:white;
+outline:none;
+}
+
+.chatBox button{
+margin-left:10px;
+padding:12px 20px;
+border:none;
+border-radius:8px;
+background:#00eaff;
+color:black;
+font-weight:bold;
+cursor:pointer;
+}
+
+.chatBox button:hover{
+background:#22f3ff;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+
+<div class="waveTitle" id="waveTitle"></div>
+
+<div onclick="leaveWave()" style="cursor:pointer;color:#00eaff;">
+رجوع
+</div>
+
+</div>
+
+<div class="messages" id="messages"></div>
+
+<div class="chatBox">
+
+<input id="messageInput" placeholder="اكتب رسالة...">
+
+<button onclick="sendMessage()">إرسال</button>
+
+</div>
+
+<script>
+
+/* المستخدم والموجة */
+
+let username = localStorage.getItem("currentUser")
+let waveNumber = localStorage.getItem("currentWave")
+
+document.getElementById("waveTitle").innerText =
+"📡 أنت الآن على موجة " + waveNumber
+
+/* الرسائل */
+
+let messages =
+JSON.parse(localStorage.getItem("wave_"+waveNumber)) || []
+
+let replyTo = null
+
+function sendMessage(){
+
+let text = document.getElementById("messageInput").value
+
+if(text=="") return
+
+let message = {
+
+id:Date.now(),
+user:username,
+text:text,
+replyTo:replyTo
+
+}
+
+messages.push(message)
+
+localStorage.setItem(
+"wave_"+waveNumber,
+JSON.stringify(messages)
+)
+
+document.getElementById("messageInput").value=""
+
+replyTo=null
+
+loadMessages()
+
+}
+
+/* عرض الرسائل */
+
+function loadMessages(){
+
+let container = document.getElementById("messages")
+
+container.innerHTML=""
+
+messages.forEach(m=>{
+
+let div = document.createElement("div")
+
+div.className="message"
+
+let replyText=""
+
+if(m.replyTo){
+
+let parent = messages.find(x=>x.id===m.replyTo)
+
+if(parent){
+
+replyText =
+"<div style='font-size:11px;color:#6366f1'>↳ "+parent.text+"</div>"
+
+}
+
+}
+
+let deleteBtn=""
+
+if(m.user===username){
+
+deleteBtn =
+"<span class='delete' onclick='deleteMsg("+m.id+")'>حذف</span>"
+
+}
+
+div.innerHTML=`
+
+<div class="username">${m.user}</div>
+
+${replyText}
+
+<div>${m.text}</div>
+
+<div class="reply" onclick="setReply(${m.id})">
+رد
+${deleteBtn}
+</div>
+
+`
+
+container.appendChild(div)
+
+})
+
+container.scrollTop=container.scrollHeight
+
+}
+
+function setReply(id){
+
+replyTo=id
+
+document.getElementById("messageInput").focus()
+
+}
+
+/* حذف رسالة */
+
+function deleteMsg(id){
+
+messages = messages.filter(m=>m.id!==id)
+
+localStorage.setItem(
+"wave_"+waveNumber,
+JSON.stringify(messages)
+)
+
+loadMessages()
+
+}
+
+/* رجوع */
+
+function leaveWave(){
+
+window.location="home.html"
+
+}
+
+loadMessages()
+
+</script>
+
+</body>
+</html>
